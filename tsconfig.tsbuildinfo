@@ -1,0 +1,1 @@
+{"root":["./src/admindashboard.tsx","./src/adminrolespanel.tsx","./src/app.tsx","./src/main.tsx","./src/supabaseclient.ts","./src/vite-env.d.ts","./vite.config.ts"],"version":"6.0.3"}

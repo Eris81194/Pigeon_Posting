@@ -1,0 +1,233 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from './supabaseClient'
+import AdminRolesPanel from './AdminRolesPanel'
+
+// Storage bucket names – confirm these match the buckets in your Supabase project.
+const BUCKETS = { STAMP: 'Stamps', IMAGE: 'Images' } as const
+type Kind = keyof typeof BUCKETS
+type Tab = 'INTEREST' | 'ROLES' | Kind
+type Msg = { type: 'error' | 'ok'; text: string } | null
+
+interface Interest { Inter_ID: number; Type: string; Name: string }
+interface Media { id: number; country: string; File: string }
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'INTEREST', label: '🎯 Interests' },
+  { key: 'STAMP', label: '🏷️ Stamps' },
+  { key: 'IMAGE', label: '🖼️ Images' },
+  { key: 'ROLES', label: '🔑 Admin roles' },
+]
+
+export default function AdminDashboard({ email, onSignOut }: { email: string; onSignOut: () => void }) {
+  const [tab, setTab] = useState<Tab>('INTEREST')
+  return (
+    <div className="layout">
+      <header>
+        <h1>🕊️ Admin dashboard</h1>
+        <span className="muted">{email}</span>
+        <button onClick={onSignOut}>Sign out</button>
+      </header>
+      <nav>
+        {TABS.map(t => (
+          <button key={t.key} className={tab === t.key ? 'tab active' : 'tab'} onClick={() => setTab(t.key)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+      {tab === 'INTEREST' ? <InterestPanel /> : tab === 'ROLES' ? <AdminRolesPanel currentEmail={email} /> : <MediaPanel key={tab} kind={tab} />}
+    </div>
+  )
+}
+
+function Message({ msg }: { msg: Msg }) {
+  return msg ? <p className={`msg ${msg.type}`} role="status">{msg.text}</p> : null
+}
+
+function InterestPanel() {
+  const [items, setItems] = useState<Interest[]>([])
+  const [type, setType] = useState('')
+  const [name, setName] = useState('')
+  const [msg, setMsg] = useState<Msg>(null)
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('interest').select('Inter_ID, Type, Name').order('Type').order('Name')
+    if (error) return setMsg({ type: 'error', text: error.message })
+    setItems(data ?? [])
+  }, [])
+  useEffect(() => { load() }, [load])
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault()
+    const t = type.trim(), n = name.trim()
+    if (!t || !n) return setMsg({ type: 'error', text: 'Both Type and Name are required.' })
+    if (items.some(i => i.Type.toLowerCase() === t.toLowerCase() && i.Name.toLowerCase() === n.toLowerCase()))
+      return setMsg({ type: 'error', text: `"${n}" already exists under ${t}.` })
+    setBusy(true)
+    const { error } = await supabase.from('interest').insert({ Type: t, Name: n })
+    setBusy(false)
+    if (error) return setMsg({ type: 'error', text: error.message })
+    setMsg({ type: 'ok', text: `Added "${n}" to ${t}.` })
+    setName('')
+    load()
+  }
+
+  async function remove(i: Interest) {
+    if (!window.confirm(`Delete interest "${i.Name}" (${i.Type})? This cannot be undone.`)) return
+    setBusy(true)
+    const { data, error } = await supabase.from('interest').delete().eq('Inter_ID', i.Inter_ID).select()
+    setBusy(false)
+    if (error) return setMsg({ type: 'error', text: error.message })
+    if (!data?.length) return setMsg({ type: 'error', text: 'Nothing was deleted. You may not have permission.' })
+    setMsg({ type: 'ok', text: `Deleted "${i.Name}".` })
+    load()
+  }
+
+  const types = [...new Set(items.map(i => i.Type))]
+
+  return (
+    <section className="grid">
+      <form className="card" onSubmit={add}>
+        <h2>Add an interest</h2>
+        <label>Type <small>{type.length}/10</small>
+          <input list="types" value={type} maxLength={10} onChange={e => setType(e.target.value)} placeholder="e.g. Hobby" />
+          <datalist id="types">{types.map(t => <option key={t} value={t} />)}</datalist>
+        </label>
+        <label>Name <small>{name.length}/10</small>
+          <input value={name} maxLength={10} onChange={e => setName(e.target.value)} placeholder="e.g. Hiking" />
+        </label>
+        <Message msg={msg} />
+        <button className="primary" disabled={busy}>{busy ? 'Adding…' : 'Add interest'}</button>
+      </form>
+      <div className="card">
+        <h2>Existing interests ({items.length})</h2>
+        {items.length === 0 && <p className="muted">None yet.</p>}
+        {types.map(t => (
+          <div key={t}>
+            <h3>{t}</h3>
+            <div className="chips">
+              {items.filter(i => i.Type === t).map(i => (
+                <span className="chip" key={i.Inter_ID}>
+                  {i.Name}
+                  <button type="button" className="x" disabled={busy} title={`Delete ${i.Name}`} aria-label={`Delete ${i.Name}`} onClick={() => remove(i)}>×</button>
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function MediaPanel({ kind }: { kind: Kind }) {
+  const bucket = BUCKETS[kind]
+  const idCol = kind === 'STAMP' ? 'STP_ID' : 'IMG_ID'
+  const label = kind === 'STAMP' ? 'stamp' : 'image'
+  const [items, setItems] = useState<Media[]>([])
+  const [country, setCountry] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState('')
+  const [msg, setMsg] = useState<Msg>(null)
+  const [busy, setBusy] = useState(false)
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from(label).select(`${idCol}, country, File`).order(idCol, { ascending: false }).limit(24)
+    if (error) return setMsg({ type: 'error', text: error.message })
+    const rows = (data ?? []) as unknown as Record<string, unknown>[]
+    setItems(rows.map(r => ({ id: r[idCol] as number, country: r.country as string, File: r.File as string })))
+  }, [label, idCol])
+  useEffect(() => { load() }, [load])
+
+  useEffect(() => {
+    if (!file) { setPreview(''); return }
+    const url = URL.createObjectURL(file)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+
+  function pick(f: File | undefined) {
+    if (f && !f.type.startsWith('image/')) return setMsg({ type: 'error', text: 'Please choose an image file.' })
+    setMsg(null)
+    setFile(f ?? null)
+  }
+
+  async function upload(e: React.FormEvent) {
+    e.preventDefault()
+    const c = country.trim()
+    if (!file) return setMsg({ type: 'error', text: `Choose an ${label} file first.` })
+    if (!c) return setMsg({ type: 'error', text: 'Country is required.' })
+    const ext = (file.name.split('.').pop() ?? 'png').toLowerCase().replace(/[^a-z0-9]/g, '')
+    const path = `${crypto.randomUUID()}.${ext}`
+    setBusy(true)
+    setMsg(null)
+
+    // 1. upload the file to the bucket
+    const up = await supabase.storage.from(bucket).upload(path, file, { contentType: file.type })
+    if (up.error) { setBusy(false); return setMsg({ type: 'error', text: up.error.message }) }
+
+    // 2. save the path in the table; undo the upload if this fails
+    const ins = await supabase.from(label).insert({ country: c, File: up.data.path })
+    if (ins.error) {
+      const rm = await supabase.storage.from(bucket).remove([up.data.path])
+      setBusy(false)
+      return setMsg({ type: 'error', text: ins.error.message + (rm.error ? ` (cleanup failed: ${rm.error.message})` : '') })
+    }
+    setBusy(false)
+    setMsg({ type: 'ok', text: `Uploaded ${label} for ${c}.` })
+    setFile(null)
+    setCountry('')
+    load()
+  }
+
+  async function remove(i: Media) {
+    if (!window.confirm(`Delete this ${label} (${i.country})? This cannot be undone.`)) return
+    setBusy(true)
+    setMsg(null)
+    // 1. delete the row first so nothing points at a missing file
+    const { data, error } = await supabase.from(label).delete().eq(idCol, i.id).select()
+    if (error) { setBusy(false); return setMsg({ type: 'error', text: error.message }) }
+    if (!data?.length) { setBusy(false); return setMsg({ type: 'error', text: 'Nothing was deleted. You may not have permission.' }) }
+    // 2. then remove the file from the bucket
+    const rm = await supabase.storage.from(bucket).remove([i.File])
+    setBusy(false)
+    if (rm.error) setMsg({ type: 'error', text: `Row deleted, but the file could not be removed: ${rm.error.message}` })
+    else setMsg({ type: 'ok', text: `Deleted ${label} for ${i.country}.` })
+    load()
+  }
+
+  return (
+    <section className="grid">
+      <form className="card" onSubmit={upload}>
+        <h2>Upload a {label}</h2>
+        <label className={`drop ${file ? 'has' : ''}`}
+          onDragOver={e => e.preventDefault()}
+          onDrop={e => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}>
+          {preview ? <img src={preview} alt="Preview" /> : <span>Click or drop an image here</span>}
+          <input type="file" accept="image/*" hidden onChange={e => pick(e.target.files?.[0])} />
+        </label>
+        {file && <small className="muted">{file.name} · {(file.size / 1024).toFixed(0)} KB</small>}
+        <label>Country
+          <input value={country} maxLength={50} onChange={e => setCountry(e.target.value)} placeholder="e.g. Japan" />
+        </label>
+        <Message msg={msg} />
+        <button className="primary" disabled={busy}>{busy ? 'Uploading…' : `Upload ${label}`}</button>
+      </form>
+      <div className="card">
+        <h2>Latest {label}s</h2>
+        {items.length === 0 && <p className="muted">None yet.</p>}
+        <div className="thumbs">
+          {items.map(i => (
+            <figure key={i.id}>
+              <img src={supabase.storage.from(bucket).getPublicUrl(i.File).data.publicUrl} alt={i.country} loading="lazy" />
+              <figcaption>{i.country}</figcaption>
+              <button type="button" className="del" disabled={busy} onClick={() => remove(i)}>Delete</button>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

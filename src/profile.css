@@ -1,0 +1,41 @@
+/* Profile 頁：沿用 auth.css 的左圖右表單版型，這裡只放填空句子的樣式 */
+.profile-form { display: flex; flex-direction: column; flex: 1; margin-top: 6vh; padding-left: 3cqw; }
+
+/* 字體大小：取「面板寬度 4%」和「視窗高度 5%」較小的那個，矮螢幕也不會爆版。想整體放大縮小就改這裡 */
+.profile-line { margin: 0 0 2.6vh; font-family: "EB Garamond", serif; font-size: min(4cqw, 5vh); line-height: 1.6; }
+
+.profile-input {
+  display: inline-block; vertical-align: baseline; border: 0; border-bottom: 2px solid #3f5f48; border-radius: 0;
+  background: transparent; color: #3f5f48; font: inherit; padding: 0 0.1em; margin: 0 0.15em; outline: none;
+  text-align: center; appearance: none; -webkit-appearance: none; cursor: text;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+.profile-input:focus { border-bottom-width: 3px; }
+select.profile-input { cursor: pointer; text-align-last: center; }
+.profile-input option { color: #1f2d24; background: #fff; font-size: 16px; text-align: left; }
+
+/* 空格寬度用 em，會跟著字體一起縮放 */
+.w-name { width: 3.1em; }
+.w-age { width: 2em; }
+.w-country { width: 3.8em; }
+.w-language { width: 3.8em; }
+.w-gender { width: 2.6em; }
+
+/* Bio：標題在左，多行輸入框在右，只有底線 */
+.bio-line { display: flex; align-items: flex-start; gap: 0.3em; }
+.bio-input {
+  flex: 1; min-width: 0; resize: none; border: 0; border-bottom: 2px solid #3f5f48; border-radius: 0;
+  background: transparent; color: #3f5f48; font: inherit; font-size: 0.7em; line-height: 1.5;
+  padding: 0.1em 0.3em; outline: none; text-align: left; margin-top: 0.25em;
+}
+.bio-input:focus { border-bottom-width: 3px; }
+
+.profile-footer { margin-top: auto; display: flex; justify-content: flex-end; padding-right: 8cqw; }
+.profile-footer button { background: none; border: 0; padding: 0; cursor: pointer; }
+.profile-footer button:disabled { opacity: .5; cursor: default; }
+.profile-footer img { display: block; height: auto; }
+
+@media (max-width: 700px) {
+  .profile-form { padding-left: 0; }
+  .profile-line { font-size: 5.5vw; }
+}

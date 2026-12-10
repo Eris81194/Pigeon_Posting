@@ -1,0 +1,38 @@
+/* Sign In / Sign Up 頁。尺寸單位用 cqw（右側面板寬度的 1%），縮放視窗時比例不變 */
+.auth { position: fixed; inset: 0; display: flex; overflow: auto; background: #edeae3; color: #3f5f48; }
+.auth *, .auth *::before, .auth *::after { box-sizing: border-box; }
+
+/* 圖片網址由 Auth.tsx 以 inline style 設定 */
+.auth-photo { flex: 0 0 34.1%; background-size: cover; background-repeat: no-repeat; background-position: 30% center; }
+
+.auth-pane { flex: 1; container-type: inline-size; position: relative; min-height: 100%; padding: 12vh 7cqw 9vh 10cqw; display: flex; flex-direction: column; }
+
+.auth-title { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+.auth-form { display: flex; flex-direction: column; flex: 1; margin-top: 9vh; }
+.auth-field { display: flex; align-items: baseline; gap: 1cqw; margin-bottom: 2.4vh; font-family: "EB Garamond", serif; font-size: 4cqw; line-height: 1.5; }
+.auth-field label { white-space: nowrap; }
+.auth-field input {
+  flex: 1; min-width: 0; border: 0; border-bottom: 2px solid #3f5f48; border-radius: 0;
+  background: transparent; color: #3f5f48; font: inherit; font-size: 3.4cqw; padding: 0 0.5cqw; outline: none;
+}
+.auth-field input:focus { border-bottom-width: 3px; }
+
+.auth-error { min-height: 1.6em; margin: 0; font-family: "EB Garamond", serif; font-size: 2.8cqw; color: #9b2c2c; }
+.auth-notice { min-height: 1.6em; margin: 0; font-family: "EB Garamond", serif; font-size: 2.8cqw; color: #3f5f48; }
+
+.auth-footer { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6cqw; }
+.auth-footer .divider { width: 2px; height: 7cqw; background: #3f5f48; }
+.auth-footer button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+.auth-footer button:disabled { opacity: .5; cursor: default; }
+.auth-footer img { display: block; height: auto; }
+
+/* 手機：照片變成上方橫幅 */
+@media (max-width: 700px) {
+  .auth { flex-direction: column; }
+  .auth-photo { flex: 0 0 28vh; }
+  .auth-pane { padding: 5vh 8vw 6vh; container-type: normal; }
+  .auth-field { font-size: 5.5vw; }
+  .auth-field input { font-size: 5vw; }
+  .auth-error, .auth-notice { font-size: 4vw; }
+}

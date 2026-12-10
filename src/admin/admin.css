@@ -1,0 +1,40 @@
+/* 管理後台樣式：全部限定在 .admin-root 底下，不會影響原本頁面的設計 */
+.admin-root { font-family: system-ui, sans-serif; color: #1f2933; background: #f3f5f8; min-height: 100vh; }
+.admin-root * { box-sizing: border-box; }
+.admin-root .layout { max-width: 960px; margin: 0 auto; padding: 1rem; }
+.admin-root header { display: flex; align-items: center; gap: 1rem; }
+.admin-root header h1 { margin: 0; flex: 1; font-size: 1.4rem; }
+.admin-root nav { display: flex; gap: .5rem; margin: 1rem 0; }
+.admin-root .tab { border-radius: 999px; }
+.admin-root .tab.active { background: #2f6fed; color: #fff; border-color: #2f6fed; }
+.admin-root .grid { display: grid; grid-template-columns: minmax(280px, 1fr) 1.4fr; gap: 1rem; align-items: start; }
+@media (max-width: 700px) { .admin-root .grid { grid-template-columns: 1fr; } }
+.admin-root .card { background: #fff; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 4px #0001; }
+.admin-root .card h2 { margin-top: 0; font-size: 1.1rem; }
+.admin-root h3 { margin: 1rem 0 .4rem; font-size: .9rem; color: #52606d; }
+.admin-root form { display: flex; flex-direction: column; gap: .8rem; }
+.admin-root label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; font-weight: 600; }
+.admin-root label small { font-weight: 400; color: #7b8794; float: right; }
+.admin-root input { padding: .55rem .7rem; border: 1px solid #cbd2d9; border-radius: 8px; font: inherit; }
+.admin-root input:focus { outline: 2px solid #2f6fed55; border-color: #2f6fed; }
+.admin-root button { padding: .55rem 1rem; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
+.admin-root button.primary { background: #2f6fed; color: #fff; border-color: #2f6fed; }
+.admin-root button:disabled { opacity: .6; cursor: wait; }
+.admin-root .muted { color: #7b8794; }
+.admin-root .msg { margin: 0; padding: .5rem .7rem; border-radius: 8px; font-size: .9rem; }
+.admin-root .msg.error { background: #fde8e8; color: #b42318; }
+.admin-root .msg.ok { background: #e3f8ea; color: #17673a; }
+.admin-root .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.admin-root .chip { display: inline-flex; align-items: center; gap: .3rem; background: #e8efff; color: #1d4ed8; padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; }
+.admin-root .chip .x { border: 0; background: none; color: #1d4ed8; padding: 0 .1rem; line-height: 1; font-size: 1rem; }
+.admin-root .chip .x:hover { color: #b42318; }
+.admin-root .drop { border: 2px dashed #cbd2d9; border-radius: 10px; min-height: 140px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #7b8794; font-weight: 400; overflow: hidden; }
+.admin-root .drop:hover { border-color: #2f6fed; }
+.admin-root .drop img { max-width: 100%; max-height: 220px; }
+.admin-root .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .75rem; }
+.admin-root figure { margin: 0; text-align: center; font-size: .8rem; }
+.admin-root figure img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #f3f5f8; border-radius: 8px; }
+.admin-root .login { max-width: 360px; margin: 10vh auto; }
+.admin-root .center { text-align: center; margin-top: 20vh; }
+.admin-root .switch { text-align: center; margin: 1rem 0 0; font-size: .9rem; }
+.admin-root .del { margin-top: .3rem; padding: .2rem .5rem; font-size: .75rem; color: #b42318; border-color: #f3c1bd; }

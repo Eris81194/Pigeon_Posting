@@ -1,0 +1,22 @@
+/* Interests 頁：沿用 auth.css 的左圖右面板，配色與字體跟 Profile 頁一致 */
+.interests-title { margin: 0; text-align: center; font-family: "EB Garamond", serif; font-weight: 400; font-size: 7cqw; }
+.interests-body { flex: 1; margin-top: 5vh; overflow-y: auto; font-family: "EB Garamond", serif; }
+.interests-type { margin: 0 0 1vh; font-weight: 400; font-size: 3.4cqw; }
+.interests-chips { display: flex; flex-wrap: wrap; gap: 1.2cqw; margin-bottom: 3vh; }
+.interest-chip {
+  font-family: inherit; font-size: 3cqw; color: #3f5f48; background: transparent;
+  border: 2px solid #3f5f48; border-radius: 999px; padding: 0.1em 0.8em; cursor: pointer;
+}
+.interest-chip.on { background: #3f5f48; color: #edeae3; }
+.interest-chip:disabled { cursor: default; opacity: .7; }
+.interests-empty { font-size: 3cqw; }
+.interests-footer { margin-top: 2vh; display: flex; justify-content: flex-end; padding-right: 8cqw; }
+.interests-footer button { background: none; border: 0; padding: 0; cursor: pointer; }
+.interests-footer button:disabled { opacity: .5; cursor: default; }
+.interests-footer img { display: block; height: auto; }
+
+@media (max-width: 700px) {
+  .interests-title { font-size: 9vw; }
+  .interests-type { font-size: 5vw; }
+  .interest-chip { font-size: 4.5vw; }
+}

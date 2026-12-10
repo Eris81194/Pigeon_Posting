@@ -1,0 +1,7 @@
+.home { position:fixed; inset:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.bg { position:fixed; inset:0; background-size:cover; background-position:center; opacity:0; transition:opacity 1.2s; }
+.bg.active { opacity:1; }
+.card { position:relative; width:min(760px, 92vw); }
+.card img { display:block; width:100%; }
+/* 透明按鈕：調整百分比對齊你畫的 send */
+.send { position:absolute; right:18%; bottom:20%; width:12%; height:10%; }

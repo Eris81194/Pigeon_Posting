@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from './supabaseClient'
+import { supabase } from '../supabaseClient'
 import AdminRolesPanel from './AdminRolesPanel'
+import SiteImagesPanel from './SiteImagesPanel'
 
 // Storage bucket names – confirm these match the buckets in your Supabase project.
 const BUCKETS = { STAMP: 'Stamps', IMAGE: 'Images' } as const
 type Kind = keyof typeof BUCKETS
-type Tab = 'INTEREST' | 'ROLES' | Kind
+type Tab = 'INTEREST' | 'ROLES' | 'SITE' | Kind
 type Msg = { type: 'error' | 'ok'; text: string } | null
 
 interface Interest { Inter_ID: number; Type: string; Name: string }
@@ -15,6 +16,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'INTEREST', label: '🎯 Interests' },
   { key: 'STAMP', label: '🏷️ Stamps' },
   { key: 'IMAGE', label: '🖼️ Images' },
+  { key: 'SITE', label: '🌄 Site images' },
   { key: 'ROLES', label: '🔑 Admin roles' },
 ]
 
@@ -34,7 +36,7 @@ export default function AdminDashboard({ email, onSignOut }: { email: string; on
           </button>
         ))}
       </nav>
-      {tab === 'INTEREST' ? <InterestPanel /> : tab === 'ROLES' ? <AdminRolesPanel currentEmail={email} /> : <MediaPanel key={tab} kind={tab} />}
+      {tab === 'INTEREST' ? <InterestPanel /> : tab === 'ROLES' ? <AdminRolesPanel currentEmail={email} /> : tab === 'SITE' ? <SiteImagesPanel /> : <MediaPanel key={tab} kind={tab} />}
     </div>
   )
 }

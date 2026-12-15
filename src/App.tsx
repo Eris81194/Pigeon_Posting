@@ -1,10 +1,10 @@
 import { Route, Routes } from "react-router-dom";
-import Auth from "./pages/Auth";
-import Home from "./pages/Home";
-import Interests from "./pages/Interests";
-import Match from "./pages/Match";
-import Profile from "./pages/Profile";
-import AdminPage from "./admin/AdminPage";
+import Auth from "./components/Auth";
+import Home from "./components/Home";
+import Interests from "./components/Interests";
+import Match from "./components/Match";
+import Profile from "./components/Profile";
+import AdminPage from "./components/AdminPage";
 
 export default function App() {
   return (

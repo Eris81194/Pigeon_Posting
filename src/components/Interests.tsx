@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "@fontsource/eb-garamond/400.css";
-import "../auth.css";
-import "../interests.css";
+import { img } from "../siteImage";
 import { supabase } from "../supabaseClient";
 
-const img = (name: string) => `${import.meta.env.BASE_URL}images/${name}`;
 
 type Interest = { Inter_ID: number; Type: string; Name: string };
 

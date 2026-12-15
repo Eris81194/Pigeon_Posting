@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import "../home.css";
+import { img } from "../siteImage";
 
-const img = (name: string) => `${import.meta.env.BASE_URL}images/${name}`;
 
 // 第三張暫時重複 IMG_6259，等找到新圖再換
 const backgrounds = ["IMG_6259.webp", "IMG_6262.webp", "IMG_6259.webp"];

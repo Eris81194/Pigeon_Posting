@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "@fontsource/eb-garamond/400.css";
-import "../auth.css";
-import "../profile.css";
+import { img } from "../siteImage";
 import { COUNTRIES, GENDERS, LANGUAGES } from "../data/options";
 import { supabase } from "../supabaseClient";
 
-const img = (name: string) => `${import.meta.env.BASE_URL}images/${name}`;
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -91,10 +88,28 @@ export default function Profile() {
       bio,
       last_active: new Date().toISOString(),
     });
-    setLoading(false);
     // 23505 = unique 衝突；若是 email 已經有資料，代表這個帳號早就填過了，直接往下一頁
     if (error && !(error.code === "23505" && error.message.includes("email"))) {
+      setLoading(false);
       setErrorMessage(error.message);
+      return;
+    }
+
+    // Interests 頁會用 email 重新讀這一列；先確認讀得到，否則會被送回 Profile 變成無限循環
+    const { data: saved, error: verifyError } = await supabase
+      .from("Users")
+      .select("Username")
+      .eq("email", email)
+      .maybeSingle();
+    setLoading(false);
+    if (verifyError) {
+      setErrorMessage(verifyError.message);
+      return;
+    }
+    if (!saved) {
+      setErrorMessage(
+        "Your profile was saved, but it can't be read back (check the SELECT policy on the Users table, see supabase/users_policies.sql)."
+      );
       return;
     }
     navigate("/interests");

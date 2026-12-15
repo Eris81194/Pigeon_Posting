@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "@fontsource/eb-garamond/400.css";
-import "../auth.css";
+import { img } from "../siteImage";
 import { supabase } from "../supabaseClient";
 
 type Mode = "in" | "up";
 
-const img = (name: string) => `${import.meta.env.BASE_URL}images/${name}`;
+// 登入後至少要有幾個興趣才直接進 Home
+const MIN_INTERESTS = 5;
+
 
 // 各張手寫圖在右側面板中的顯示寬度（單位 cqw，對照設計稿量出）
 const TITLE_WIDTH: Record<Mode, string> = { in: "31cqw", up: "32cqw" };
@@ -86,12 +87,29 @@ export default function Auth() {
       .select("Username")
       .eq("email", loginEmail)
       .maybeSingle();
-    setLoading(false);
     if (profileError) {
+      setLoading(false);
       setErrorMessage(profileError.message);
       return;
     }
-    navigate(profile ? "/interests" : "/profile");
+    // 帳號已註冊但還沒填個人資料（沒有 Username）：回 Profile 繼續完成
+    if (!profile) {
+      setLoading(false);
+      navigate("/profile");
+      return;
+    }
+
+    // 有 Username：看已記錄的興趣數。至少 5 個 → Home；其餘（0～4 個）→ Interests 繼續選
+    const { count, error: countError } = await supabase
+      .from("user_interest")
+      .select("inter_id", { count: "exact", head: true })
+      .eq("username", profile.Username);
+    setLoading(false);
+    if (countError) {
+      setErrorMessage(countError.message);
+      return;
+    }
+    navigate((count ?? 0) >= MIN_INTERESTS ? "/" : "/interests");
   }
 
   return (

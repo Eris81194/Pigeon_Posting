@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../supabaseClient'
 import AdminDashboard from './AdminDashboard'
-import './admin.css'
 
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null)

@@ -1,1 +1,178 @@
+/* 全站唯一的樣式檔（由 main.tsx 載入）。各區塊用註解分開：Base / Home / Auth / Profile / Interests / Admin */
+@import "@fontsource/eb-garamond/400.css";
+
+/* ===== Base ===== */
 body { margin: 0; }
+
+/* ===== Home ===== */
+.home { position:fixed; inset:0; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.bg { position:fixed; inset:0; background-size:cover; background-position:center; opacity:0; transition:opacity 1.2s; }
+.bg.active { opacity:1; }
+.home .card { position:relative; width:min(760px, 92vw); }
+.home .card img { display:block; width:100%; }
+/* 透明按鈕：調整百分比對齊你畫的 send */
+.home .send { position:absolute; right:18%; bottom:20%; width:12%; height:10%; }
+
+/* ===== Auth（Sign in / Sign up，Profile 與 Interests 也共用） ===== */
+/* Sign In / Sign Up 頁。尺寸單位用 cqw（右側面板寬度的 1%），縮放視窗時比例不變 */
+.auth { position: fixed; inset: 0; display: flex; overflow: auto; background: #edeae3; color: #3f5f48; }
+.auth *, .auth *::before, .auth *::after { box-sizing: border-box; }
+
+/* 圖片網址由 Auth.tsx 以 inline style 設定 */
+.auth-photo { flex: 0 0 34.1%; background-size: cover; background-repeat: no-repeat; background-position: 30% center; }
+
+.auth-pane { flex: 1; container-type: inline-size; position: relative; min-height: 100%; padding: 12vh 7cqw 9vh 10cqw; display: flex; flex-direction: column; }
+
+.auth-title { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+.auth-form { display: flex; flex-direction: column; flex: 1; margin-top: 9vh; }
+.auth-field { display: flex; align-items: baseline; gap: 1cqw; margin-bottom: 2.4vh; font-family: "EB Garamond", serif; font-size: 4cqw; line-height: 1.5; }
+.auth-field label { white-space: nowrap; }
+.auth-field input {
+  flex: 1; min-width: 0; border: 0; border-bottom: 2px solid #3f5f48; border-radius: 0;
+  background: transparent; color: #3f5f48; font: inherit; font-size: 3.4cqw; padding: 0 0.5cqw; outline: none;
+}
+.auth-field input:focus { border-bottom-width: 3px; }
+
+.auth-error { min-height: 1.6em; margin: 0; font-family: "EB Garamond", serif; font-size: 2.8cqw; color: #9b2c2c; }
+.auth-notice { min-height: 1.6em; margin: 0; font-family: "EB Garamond", serif; font-size: 2.8cqw; color: #3f5f48; }
+
+.auth-footer { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6cqw; }
+.auth-footer .divider { width: 2px; height: 7cqw; background: #3f5f48; }
+.auth-footer button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+.auth-footer button:disabled { opacity: .5; cursor: default; }
+.auth-footer img { display: block; height: auto; }
+
+/* 手機：照片變成上方橫幅 */
+@media (max-width: 700px) {
+  .auth { flex-direction: column; }
+  .auth-photo { flex: 0 0 28vh; }
+  .auth-pane { padding: 5vh 8vw 6vh; container-type: normal; }
+  .auth-field { font-size: 5.5vw; }
+  .auth-field input { font-size: 5vw; }
+  .auth-error, .auth-notice { font-size: 4vw; }
+}
+
+/* ===== Profile ===== */
+/* Profile 頁：沿用 auth.css 的左圖右表單版型，這裡只放填空句子的樣式 */
+.profile-form { display: flex; flex-direction: column; flex: 1; margin-top: 6vh; padding-left: 3cqw; }
+
+/* 字體大小：取「面板寬度 4%」和「視窗高度 5%」較小的那個，矮螢幕也不會爆版。想整體放大縮小就改這裡 */
+.profile-line { margin: 0 0 2.6vh; font-family: "EB Garamond", serif; font-size: min(4cqw, 5vh); line-height: 1.6; }
+
+.profile-input {
+  display: inline-block; vertical-align: baseline; border: 0; border-bottom: 2px solid #3f5f48; border-radius: 0;
+  background: transparent; color: #3f5f48; font: inherit; padding: 0 0.1em; margin: 0 0.15em; outline: none;
+  text-align: center; appearance: none; -webkit-appearance: none; cursor: text;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+.profile-input:focus { border-bottom-width: 3px; }
+select.profile-input { cursor: pointer; text-align-last: center; }
+.profile-input option { color: #1f2d24; background: #fff; font-size: 16px; text-align: left; }
+
+/* 空格寬度用 em，會跟著字體一起縮放 */
+.w-name { width: 3.1em; }
+.w-age { width: 2em; }
+.w-country { width: 3.8em; }
+.w-language { width: 3.8em; }
+.w-gender { width: 2.6em; }
+
+/* Bio：標題在左，多行輸入框在右，只有底線 */
+.bio-line { display: flex; align-items: flex-start; gap: 0.3em; }
+.bio-input {
+  flex: 1; min-width: 0; resize: none; border: 0; border-bottom: 2px solid #3f5f48; border-radius: 0;
+  background: transparent; color: #3f5f48; font: inherit; font-size: 0.7em; line-height: 1.5;
+  padding: 0.1em 0.3em; outline: none; text-align: left; margin-top: 0.25em;
+}
+.bio-input:focus { border-bottom-width: 3px; }
+
+.profile-footer { margin-top: auto; display: flex; justify-content: flex-end; padding-right: 8cqw; }
+.profile-footer button { background: none; border: 0; padding: 0; cursor: pointer; }
+.profile-footer button:disabled { opacity: .5; cursor: default; }
+.profile-footer img { display: block; height: auto; }
+
+@media (max-width: 700px) {
+  .profile-form { padding-left: 0; }
+  .profile-line { font-size: 5.5vw; }
+}
+
+/* ===== Interests ===== */
+/* Interests 頁：沿用 auth.css 的左圖右面板，配色與字體跟 Profile 頁一致 */
+.interests-title { margin: 0; text-align: center; font-family: "EB Garamond", serif; font-weight: 400; font-size: 7cqw; }
+.interests-body { flex: 1; margin-top: 5vh; overflow-y: auto; font-family: "EB Garamond", serif; }
+.interests-type { margin: 0 0 1vh; font-weight: 400; font-size: 3.4cqw; }
+.interests-chips { display: flex; flex-wrap: wrap; gap: 1.2cqw; margin-bottom: 3vh; }
+.interest-chip {
+  font-family: inherit; font-size: 3cqw; color: #3f5f48; background: transparent;
+  border: 2px solid #3f5f48; border-radius: 999px; padding: 0.1em 0.8em; cursor: pointer;
+}
+.interest-chip.on { background: #3f5f48; color: #edeae3; }
+.interest-chip:disabled { cursor: default; opacity: .7; }
+.interests-empty { font-size: 3cqw; }
+.interests-footer { margin-top: 2vh; display: flex; justify-content: flex-end; padding-right: 8cqw; }
+.interests-footer button { background: none; border: 0; padding: 0; cursor: pointer; }
+.interests-footer button:disabled { opacity: .5; cursor: default; }
+.interests-footer img { display: block; height: auto; }
+
+@media (max-width: 700px) {
+  .interests-title { font-size: 9vw; }
+  .interests-type { font-size: 5vw; }
+  .interest-chip { font-size: 4.5vw; }
+}
+
+/* 管理後台樣式：全部限定在 .admin-root 底下，不會影響原本頁面的設計。
+   配色與字體沿用前台（auth.css）：米色底 #edeae3、綠色 #3f5f48、EB Garamond、底線輸入框 */
+.admin-root { font-family: "EB Garamond", Georgia, serif; font-size: 1.1rem; color: #3f5f48; background: #edeae3; min-height: 100vh; }
+.admin-root * { box-sizing: border-box; }
+.admin-root .layout { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
+.admin-root header { display: flex; align-items: center; gap: 1rem; padding-bottom: .8rem; border-bottom: 2px solid #3f5f48; }
+.admin-root header h1 { margin: 0; flex: 1; font-size: 1.9rem; font-weight: 400; }
+.admin-root nav { display: flex; flex-wrap: wrap; gap: 1.2rem; margin: 1rem 0 1.2rem; }
+.admin-root .tab { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: .2rem 0; }
+.admin-root .tab:hover { border-bottom-color: #3f5f4888; }
+.admin-root .tab.active { background: none; color: #3f5f48; border-color: #3f5f48; font-weight: 700; }
+.admin-root .grid { display: grid; grid-template-columns: minmax(280px, 1fr) 1.4fr; gap: 1.2rem; align-items: start; }
+@media (max-width: 700px) { .admin-root .grid { grid-template-columns: 1fr; } }
+.admin-root .card { background: #f7f5ef; border: 1px solid #3f5f4833; border-radius: 4px; padding: 1.4rem; box-shadow: 0 1px 6px #3f5f4814; }
+.admin-root .card h2 { margin-top: 0; font-size: 1.4rem; font-weight: 400; }
+.admin-root h3 { margin: 1rem 0 .4rem; font-size: 1rem; font-weight: 700; color: #3f5f48; }
+.admin-root form { display: flex; flex-direction: column; gap: .9rem; }
+.admin-root label { display: flex; flex-direction: column; gap: .15rem; font-size: 1rem; }
+.admin-root label small { color: #3f5f4899; float: right; }
+.admin-root input { padding: .3rem .2rem; border: 0; border-bottom: 2px solid #3f5f48; border-radius: 0; background: transparent; color: #3f5f48; font: inherit; }
+.admin-root input:focus { outline: none; border-bottom-width: 3px; }
+.admin-root input::placeholder { color: #3f5f4877; }
+.admin-root button, .admin-root .btn { padding: .35rem 1.1rem; border: 2px solid #3f5f48; border-radius: 0; background: transparent; color: #3f5f48; font: inherit; cursor: pointer; }
+.admin-root button:hover:not(:disabled), .admin-root .pick:hover .btn { background: #3f5f4814; }
+.admin-root button.primary { background: #3f5f48; color: #edeae3; }
+.admin-root button.primary:hover:not(:disabled) { background: #335040; }
+.admin-root button:disabled { opacity: .5; cursor: wait; }
+.admin-root .muted { color: #3f5f48aa; }
+.admin-root .msg { margin: 0; padding: .4rem .7rem; font-size: 1rem; border-left: 3px solid; }
+.admin-root .msg.error { background: #9b2c2c14; color: #9b2c2c; border-color: #9b2c2c; }
+.admin-root .msg.ok { background: #3f5f4818; color: #3f5f48; border-color: #3f5f48; }
+.admin-root .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.admin-root .chip { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid #3f5f48; color: #3f5f48; padding: .1rem .7rem; border-radius: 999px; font-size: .95rem; }
+.admin-root .chip .x { border: 0; background: none; color: #3f5f48; padding: 0 .1rem; line-height: 1; font-size: 1.1rem; }
+.admin-root .chip .x:hover { color: #9b2c2c; background: none; }
+.admin-root .drop { border: 2px dashed #3f5f48; border-radius: 0; min-height: 140px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #3f5f48aa; overflow: hidden; }
+.admin-root .drop:hover { background: #3f5f4810; }
+.admin-root .drop img { max-width: 100%; max-height: 220px; }
+.admin-root .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .75rem; }
+.admin-root figure { margin: 0; text-align: center; font-size: .9rem; }
+.admin-root figure img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #edeae3; border: 1px solid #3f5f4833; }
+.admin-root .login { max-width: 380px; margin: 10vh auto; }
+.admin-root .center { text-align: center; margin-top: 20vh; }
+.admin-root .switch { text-align: center; margin: 1rem 0 0; font-size: 1rem; }
+.admin-root a { color: #3f5f48; }
+.admin-root .del { margin-top: .3rem; padding: .1rem .5rem; font-size: .8rem; color: #9b2c2c; border-color: #9b2c2c; }
+
+/* Site images tab */
+.admin-root .slots { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+.admin-root .slot { display: flex; align-items: center; gap: 1rem; padding: .6rem; border: 1px solid #3f5f4833; background: #edeae355; }
+.admin-root .slot.missing { border-color: #9b2c2c; border-style: dashed; }
+.admin-root .slot .thumb { flex: 0 0 90px; height: 64px; display: flex; align-items: center; justify-content: center; background: #edeae3; color: #9b2c2c; font-size: .85rem; }
+.admin-root .slot .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.admin-root .slot .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.admin-root .slot .info b { font-weight: 700; word-break: break-all; }
+.admin-root .pick { flex: 0 0 auto; flex-direction: row; cursor: pointer; }

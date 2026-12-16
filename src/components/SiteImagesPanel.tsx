@@ -12,6 +12,7 @@ const SLOTS: { file: string; where: string }[] = [
   { file: 'IMG_6259.webp', where: 'Home – background slideshow (1st and 3rd)' },
   { file: 'IMG_6262.webp', where: 'Home – background slideshow (2nd)' },
   { file: 'IMG_6266.PNG', where: 'Home – postcard in the middle' },
+  { file: 'postcard-editor.png', where: 'Postcard editor – postcard image (center)' },
   { file: 'auth-bg.jpg', where: 'Sign in / Sign up – left photo' },
   { file: 'sign-in.png', where: 'Sign in – handwritten title' },
   { file: 'sign-up.png', where: 'Sign up – handwritten title' },

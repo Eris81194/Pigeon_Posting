@@ -5,6 +5,7 @@ import Interests from "./components/Interests";
 import Match from "./components/Match";
 import Profile from "./components/Profile";
 import AdminPage from "./components/AdminPage";
+import PostcardEditor from "./components/PostcardEditor";
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
       <Route path="/profile" element={<Profile />} />
       <Route path="/interests" element={<Interests />} />
       <Route path="/match" element={<Match />} />
+      <Route path="/postcard/edit" element={<PostcardEditor />} />
       <Route path="/admin" element={<AdminPage />} />
     </Routes>
   );

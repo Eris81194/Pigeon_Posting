@@ -178,16 +178,56 @@ select.profile-input { cursor: pointer; text-align-last: center; }
 .admin-root .pick { flex: 0 0 auto; flex-direction: row; cursor: pointer; }
 
 /* ===== Postcard editor ===== */
-.editor { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #edeae3; color: #3f5f48; font-family: "EB Garamond", serif; padding: 16px; box-sizing: border-box; }
+.editor { min-height: 100vh; display: flex; flex-direction: row-reverse; align-items: stretch; background: #edeae3; color: #3f5f48; font-family: "EB Garamond", serif; padding: 16px; box-sizing: border-box; }
 .editor *, .editor *::before, .editor *::after { box-sizing: border-box; }
 .editor-back { align-self: flex-start; margin: 0; }
 .editor-count { margin: 8px 0 0; font-size: 14px; }
 
 /* 明信片：寬度固定為螢幕寬度的 50%，3:2 比例，置中 */
-.postcard { position: relative; width: 75vw; aspect-ratio: 3 / 2; background: #fff; border: 2px solid #3f5f48; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.15); overflow: hidden; }
+.postcard-wrap { width: min(75vw, 100%); }
+.postcard-flip { position: relative; width: 100%; aspect-ratio: 3 / 2; perspective: 1400px; }
+.postcard-flipper { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.4, .2, .2, 1); }
+.postcard-flip.flipped .postcard-flipper { transform: rotateY(180deg); }
+.postcard.postcard-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.postcard-back { transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; background: #d9e3dc; color: #3f5f48; font-size: 1.4rem; text-align: center; }
+.postcard-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.postcard-actions button { border: 2px solid #3f5f48; background: #fff; color: #3f5f48; font: inherit; padding: 4px 14px; cursor: pointer; border-radius: 4px; }
+.postcard-actions button:hover { background: #3f5f48; color: #fff; }
+.postcard { position: relative; background: #fff; border: 2px solid #3f5f48; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.15); overflow: hidden; container-type: inline-size; }
 .postcard-image { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #d9e3dc; color: #3f5f48; font-size: 1.4rem; }
 .postcard-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.postcard-stamp { position: absolute; top: 4%; right: 3%; width: 15%; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.85); border: 2px dashed #3f5f48; color: #3f5f48; font-size: 1rem; }
+.postcard-stamp { position: absolute; top: 4%; right: 3%; width: 12%; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.85); border: 2px dashed #3f5f48; color: #3f5f48; font-size: 0.5rem; text-align: center; cursor: pointer; }
 /* 文字直接打在明信片上；寬度不超過明信片的一半（靠左） */
-.postcard-text { position: absolute; inset: 6% auto 6% 5%; width: 40%; max-width: 40%; resize: none; border: 0; outline: none; background: transparent; color: #1f2d24; font-family: inherit; font-size: clamp(16px, 2.4vw, 26px); line-height: 1.5; }
+.postcard-text { position: absolute; inset: 6% auto 6% 5%; width: 40%; max-width: 40%; resize: none; border: 0; outline: none; background: transparent; color: #1f2d24; font-family: inherit; font-size: 3.2cqw; line-height: 2.0; }
 .postcard-text::placeholder { color: rgba(31,45,36,.5); }
+
+/* 郵票側邊欄：從右側滑出，明信片區域同時被擠到左邊（不會被蓋住） */
+.editor-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.stamp-sheet { flex: 0 0 auto; width: 0; overflow: hidden; transition: width .35s ease; background: #fff; border-left: 0 solid #3f5f48; }
+.sheet-open .stamp-sheet { width: min(300px, 40vw); border-left-width: 2px; }
+.stamp-sheet-inner { width: min(300px, 40vw); height: 100%; padding: 16px; overflow-y: auto; }
+.stamp-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.stamp-sheet-head h2 { margin: 0; font-size: 1.3rem; font-weight: 400; }
+.stamp-sheet-head button { border: 2px solid #3f5f48; background: transparent; color: #3f5f48; cursor: pointer; font: inherit; line-height: 1; padding: 2px 8px; }
+.stamp-error { color: #9b2c2c; }
+.stamp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stamp-option { padding: 4px; background: #fff; border: 2px solid #3f5f4833; cursor: pointer; }
+.stamp-option.on { border-color: #3f5f48; }
+.stamp-option img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; }
+.postcard-stamp.filled { border-style: solid; padding: 0; background: transparent; }
+.postcard-stamp img { position: absolute; width: 150%; height: 150%; object-fit: fill; align-items: center; }
+.postcard-stamp.filled button { opacity: 0; }
+.postcard-stamp.filled:hover button { opacity: 1; }
+.postcard-stamp button { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1; width: 90%; padding: 4px 0; display: flex; align-items: center; justify-content: center; background: #fff; color: #3f5f48; font-size: 0.5rem; text-align: center; cursor: pointer; border: 2px solid #3f5f48; border-radius: 4px 4px 4px 4px; }
+.image-option img { aspect-ratio: 3 / 2; }
+.postcard-back-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.back-image-button { position: relative; z-index: 1; border: 2px solid #3f5f48; background: #fff; color: #3f5f48; font: inherit; font-size: 1rem; padding: 6px 16px; cursor: pointer; border-radius: 4px; }
+.postcard-back.has-image .back-image-button { opacity: 0; }
+.postcard-back.has-image:hover .back-image-button { opacity: 1; }
+.postcard-actions button:disabled { cursor: progress; opacity: .85; }
+.postcard-actions .save-button { background: #3f5f48; color: #fff; display: inline-flex; align-items: center; gap: 8px; }
+.postcard-actions .save-button:hover:not(:disabled) { background: #fff; color: #3f5f48; }
+.spinner { width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.save-ok { color: #3f5f48; text-align: right; margin: 6px 0 0; }
+.postcard-wrap > .stamp-error { text-align: right; margin: 6px 0 0; }

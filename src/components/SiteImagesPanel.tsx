@@ -11,7 +11,7 @@ type Msg = { type: 'error' | 'ok'; text: string } | null
 const SLOTS: { file: string; where: string }[] = [
   { file: 'IMG_6259.webp', where: 'Home – background slideshow (1st and 3rd)' },
   { file: 'IMG_6262.webp', where: 'Home – background slideshow (2nd)' },
-  { file: 'IMG_6266.PNG', where: 'Home – postcard in the middle' },
+  { file: 'IMG_6266.PNG', where: 'Home – postcard in the middle; also Match – postcard at top right' },
   { file: 'postcard-editor.png', where: 'Postcard editor – postcard image (center)' },
   { file: 'auth-bg.jpg', where: 'Sign in / Sign up – left photo' },
   { file: 'sign-in.png', where: 'Sign in – handwritten title' },
@@ -21,6 +21,14 @@ const SLOTS: { file: string; where: string }[] = [
   { file: 'next.png', where: 'Next button (Sign in, Profile, Interests)' },
   { file: 'profile-bg.jpg', where: 'Profile and Interests – left photo' },
   { file: 'my-profile.png', where: 'Profile – handwritten title' },
+  { file: 'landing-forest.jpg', where: 'Landing – forest background' },
+  { file: 'landing-envelope-front.png', where: 'Landing – envelope front' },
+  { file: 'landing-wax-seal.png', where: 'Landing – wax seal' },
+  { file: 'landing-postcard.png', where: 'Landing – postcard that slides out' },
+  { file: 'landing-stamp.png', where: 'Landing – stamp on the postcard' },
+  { file: 'send-pigeon.png', where: 'Review – pigeon that flies across the screen after Send (transparent PNG)' },
+  { file: 'main-hero.jpg', where: 'Main page – hero photo (top right)' },
+  { file: 'avatar-default.png', where: 'Main page and Match – default avatar on recommendation cards' },
 ]
 
 export default function SiteImagesPanel() {

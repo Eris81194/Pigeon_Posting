@@ -1,0 +1,228 @@
+
+.mp-page {
+  --olive: #565849;
+  --cream: #f3f1e8;
+  --paper: #edeae3;
+  --green: #3d5a3a;
+  --card: #c9cec9;
+  --ink: #111;
+  --nav-h: clamp(64px, 14.2vh, 153px);
+
+  width: 100%;
+  color: var(--ink);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+
+/* ---------- 導覽列 ---------- */
+.mp-nav {
+  height: var(--nav-h);
+  background: var(--olive);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(32px, 6.5vw, 125px);
+  padding: 0 5.6vw;
+  box-sizing: border-box;
+}
+
+.mp-nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: clamp(16px, 1.7vw, 32px);
+}
+
+.mp-nav a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Hero（左文字 / 右照片） ---------- */
+.mp-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - var(--nav-h));
+  background: var(--cream);
+}
+
+.mp-hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16vh 6.2vw 18vh 7vw;
+  box-sizing: border-box;
+}
+
+.mp-hero-text h1 {
+  margin: 0;
+  font-family: "IM Fell English SC", serif;
+  font-weight: 400;
+  font-size: clamp(56px, 7.4vw, 142px);
+  line-height: 1.35;
+  color: var(--olive);
+}
+
+.mp-start {
+  align-self: flex-end;
+  font-family: "IM Fell English SC", serif;
+  font-size: clamp(18px, 1.6vw, 30px);
+  color: #000;
+  text-decoration: none;
+}
+
+.mp-start span {
+  display: inline-block;
+  margin-left: 0.4em;
+  transition: transform 0.2s ease;
+}
+
+.mp-start:hover span {
+  transform: translateX(6px);
+}
+
+.mp-hero-photo {
+  position: relative;
+  overflow: hidden;
+}
+
+.mp-hero-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 讓照片有設計稿裡那層霧霧的米色感 */
+.mp-hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(243, 241, 232, 0.28);
+}
+
+/* ---------- Recommendation ---------- */
+.mp-recs {
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--paper);
+  border-top: 3px solid var(--ink); /* 上下兩半之間的黑線 */
+  padding: 10vh 8vw 10vh;
+}
+
+.mp-recs h2 {
+  margin: 0 0 clamp(32px, 8vh, 90px);
+  font-family: "IM Fell English SC", serif;
+  font-weight: 400;
+  font-size: clamp(44px, 6.9vw, 132px);
+  line-height: 1.1;
+  color: var(--green);
+}
+
+.mp-error {
+  margin: 0 0 16px;
+  color: #a33;
+}
+
+.mp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3.8vw;
+}
+
+.mp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  box-sizing: border-box;
+  aspect-ratio: 347 / 570;
+  padding: 6% 5% 7%;
+  background: var(--card);
+  border-radius: clamp(20px, 2.1vw, 40px);
+}
+
+.mp-avatar {
+  flex-shrink: 0;
+  width: 65%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.mp-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 名字 + 底下那條黑線 */
+.mp-card h3 {
+  width: 78%;
+  margin: 6% 0 0;
+  padding-bottom: 0.25em;
+  border-bottom: 2px solid var(--ink);
+  text-align: center;
+  font-size: clamp(14px, 1.4vw, 26px);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 興趣標籤 */
+.mp-interests {
+  list-style: none;
+  margin: 6% 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.mp-interests li {
+  padding: 0.2em 0.8em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  font-size: clamp(11px, 1vw, 17px);
+}
+
+.mp-write {
+  margin-top: auto;
+  font-family: "IM Fell English SC", serif;
+  font-size: clamp(14px, 1.2vw, 22px);
+  color: var(--green);
+  text-decoration: underline;
+}
+
+/* ---------- 手機 / 平板 ---------- */
+@media (max-width: 900px) {
+  .mp-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-hero-text {
+    padding: 8vh 8vw;
+    gap: 6vh;
+  }
+
+  .mp-hero-photo {
+    min-height: 45vh;
+  }
+
+  .mp-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5vw;
+  }
+}
+
+@media (max-width: 560px) {
+  .mp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mp-card {
+    aspect-ratio: auto;
+    min-height: 420px;
+  }
+}

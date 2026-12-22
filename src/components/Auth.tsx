@@ -109,7 +109,7 @@ export default function Auth() {
       setErrorMessage(countError.message);
       return;
     }
-    navigate((count ?? 0) >= MIN_INTERESTS ? "/" : "/interests");
+    navigate((count ?? 0) >= MIN_INTERESTS ? "/home" : "/interests");
   }
 
   return (

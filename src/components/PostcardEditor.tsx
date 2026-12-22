@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { img } from "../siteImage";
 import { supabase } from "../supabaseClient";
@@ -17,7 +18,16 @@ const MAX_TEXT = 2500; // POSTCARD.Text VARCHAR(2500)
 const POSTCARD_IMAGE = "postcard-editor.png"; // slot in Admin → Site images
 
 export default function PostcardEditor() {
-  const [text, setText] = useState("");
+  const navigate = useNavigate();
+  // When coming back from the review page, restore the draft
+  const navState = useLocation().state as {
+    receiver?: string; // chosen on /home via "Write"
+    draft?: { postId?: number; text: string; stamp: Stamp | null; image: BgImage | null; receiver?: string };
+  } | null;
+  const draft = navState?.draft;
+  const receiver = navState?.receiver ?? draft?.receiver;
+  const existingPostId = draft?.postId; // set when editing an already-saved postcard (no new row)
+  const [text, setText] = useState(draft?.text ?? "");
   const [imgFailed, setImgFailed] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -26,10 +36,10 @@ export default function PostcardEditor() {
   const [stampError, setStampError] = useState("");
   const [stampLoading, setStampLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [selected, setSelected] = useState<Stamp | null>(null);
+  const [selected, setSelected] = useState<Stamp | null>(draft?.stamp ?? null);
   const [sheetMode, setSheetMode] = useState<"stamp" | "image">("stamp");
   const [images, setImages] = useState<BgImage[]>([]);
-  const [selectedImage, setSelectedImage] = useState<BgImage | null>(null);
+  const [selectedImage, setSelectedImage] = useState<BgImage | null>(draft?.image ?? null);
 
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -44,20 +54,36 @@ export default function PostcardEditor() {
     if (!email) return fail("Please sign in to save.");
 
     const { data: user, error: userError } = await supabase
-      .from("Users").select("username, location").eq("email", email).maybeSingle();
+      .from("Users").select("Username, name, location").eq("email", email).maybeSingle();
     if (userError) return fail(userError.message);
-    if (!user?.username) return fail("Could not find your user profile.");
+    if (!user?.Username) return fail("Could not find your user profile.");
 
-    const { data, error } = await supabase.rpc("create_postcard", {
-      p_username: user.username,
+    const args = {
+      p_username: user.Username,
       p_img_id: selectedImage?.IMG_ID ?? null,
       p_stp_id: selected?.STP_ID ?? null,
       p_text: text,
       p_country: selected?.country ?? selectedImage?.country ?? user.location ?? "",
-    });
+    };
+    // Already saved before: update that row; otherwise insert a new one
+    const { data, error } = existingPostId
+      ? await supabase.rpc("update_postcard", { p_post_id: existingPostId, ...args })
+      : await supabase.rpc("create_postcard", args);
     if (error) return fail(error.message);
     setSaving(false);
-    setSaveMsg({ ok: true, text: `Saved (postcard #${data}).` });
+    // The schema has no receiver column for unsent postcards, so remember it on this device
+    if (receiver) localStorage.setItem(`draftReceiver:${data}`, receiver);
+    navigate("/postcard/review", {
+      state: {
+        postId: data as number,
+        text,
+        stamp: selected,
+        image: selectedImage,
+        receiver,
+        senderUsername: user.Username,
+        senderName: user.name ?? user.Username,
+      },
+    });
   }
 
   const openSheet = (mode: "stamp" | "image") => {

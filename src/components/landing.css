@@ -1,0 +1,187 @@
+/* ===== Landing：信封 + 明信片 scroll 動畫 ===== */
+
+.landing {
+  position: relative;
+  height: 320vh; /* 可以捲動的距離，越大動畫越慢 */
+  background: #1b2a1f;
+}
+
+.landing-stage {
+  --E: min(86vw, 640px, 78vh); /* 信封外框邊長 */
+  --env-o: 1;
+  --env-y: 0px;
+  --dim: 0;
+
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.landing-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+  z-index: 0;
+}
+
+.landing-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 20, 12, var(--dim));
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---- 信封 ---- */
+.landing-envelope {
+  position: absolute;
+  left: 50%;
+  margin-left: calc(var(--E) / -2);
+  top: calc(62% - var(--E) * 0.71); /* 信封本體中心大約落在畫面 62% 高度 */
+  width: var(--E);
+  height: var(--E);
+  pointer-events: none;
+}
+
+.landing-env-back,
+.landing-env-front,
+.landing-seal {
+  opacity: var(--env-o);
+}
+
+.landing-env-back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform: translateY(var(--env-y));
+}
+
+/* 信封內側（你的圖只有前層，後層用 CSS 補） */
+.landing-env-body {
+  position: absolute;
+  left: 11.2%;
+  width: 77.8%;
+  top: 44%;
+  height: 54%;
+  background: #7f8d6b;
+}
+
+/* 打開、往上翻的信封蓋 */
+.landing-env-flap {
+  position: absolute;
+  left: 11.2%;
+  width: 77.8%;
+  top: 14%;
+  height: 31%;
+  background: #8b9976;
+  clip-path: polygon(0 100%, 100% 100%, 50% 0);
+}
+
+.landing-env-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  transform: translateY(var(--env-y));
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35));
+  user-select: none;
+}
+
+/* 封蠟章（程式會自動去背＋裁切，寬度是信封外框的 24%，想再大就改這個數字） */
+.landing-seal {
+  position: absolute;
+  left: 50%;
+  top: 65%;
+  width: 24%;
+  z-index: 4;
+  transform: translate(-50%, -50%) translateY(var(--env-y));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+  user-select: none;
+}
+
+/* ---- 明信片 ---- */
+.landing-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--E) * 0.62); /* 實際寬度由程式每一格動畫更新 */
+  z-index: 2;
+}
+
+.landing-card-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.35));
+  user-select: none;
+}
+
+/* 郵票：貼在明信片右上角，微微歪斜、帶一點陰影，看起來像貼上去的 */
+.landing-stamp {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  width: 18%;
+  transform: rotate(2.5deg);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  user-select: none;
+}
+
+/* 蓋在手繪 "send →" 上面的透明按鈕（位置以明信片裁切後的比例計算） */
+.landing-send {
+  position: absolute;
+  left: 79%;
+  top: 77%;
+  width: 19%;
+  height: 17%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.landing-send:disabled {
+  pointer-events: none;
+  cursor: default;
+}
+
+.landing-send:not(:disabled):hover,
+.landing-send:not(:disabled):focus-visible {
+  background: rgba(39, 77, 45, 0.12);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.landing-send:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+/* ---- Scroll down 提示 ---- */
+.landing-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 3.5vh;
+  transform: translateX(-50%);
+  z-index: 6;
+  color: #fff;
+  font-family: "IM Fell English SC", "EB Garamond", serif;
+  font-variant: small-caps;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .landing-stage {
+    --E: min(94vw, 640px, 78vh);
+  }
+}

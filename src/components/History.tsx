@@ -150,7 +150,18 @@ export default function History() {
               {open.card && <> · {open.card.country} · {dateOf(open)}</>}
             </p>
             <p className="history-sheet-text">{open.card ? open.card.text : "The content of this postcard is not available."}</p>
-            <button type="button" onClick={() => setOpen(null)}>Close</button>
+            <div className="history-sheet-actions">
+              {tab === "receive" && open.to === username && (
+                <button
+                  type="button"
+                  className="history-reply"
+                  onClick={() => navigate("/postcard/edit", { state: { receiver: open.from } })}
+                >
+                  Reply
+                </button>
+              )}
+              <button type="button" onClick={() => setOpen(null)}>Close</button>
+            </div>
           </div>
         </div>
       )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { COUNTRIES, GENDERS, LANGUAGES } from "../data/options";
+import { COUNTRIES, LANGUAGES } from "../data/options";
 import { supabase } from "../supabaseClient";
 
 type UserRow = {
@@ -137,7 +137,6 @@ export default function MyProfile() {
     if (!Number.isInteger(ageNumber) || ageNumber < 1 || ageNumber > 120) {
       return setErrorMessage("Please enter a valid age (1–120).");
     }
-    if (!form.gender) return setErrorMessage("Please choose your gender.");
     if (!form.country) return setErrorMessage("Please choose your country.");
     if (!form.language) return setErrorMessage("Please choose your language.");
     if (!form.bio.trim()) return setErrorMessage("Please enter your bio.");
@@ -150,7 +149,6 @@ export default function MyProfile() {
         age: ageNumber,
         location: form.country,
         language: form.language,
-        gender: form.gender,
         bio: form.bio.trim(),
         last_active: new Date().toISOString(),
       })
@@ -231,23 +229,7 @@ export default function MyProfile() {
                 <div className="my-profile-row">
                   <dt>Gender</dt>
                   <dd>
-                    {editing ? (
-                      <select
-                        className="my-profile-input"
-                        aria-label="Gender"
-                        value={form.gender}
-                        onChange={(e) => setForm({ ...form, gender: e.target.value })}
-                      >
-                        <option value="" />
-                        {GENDERS.map((g) => (
-                          <option key={g} value={g}>
-                            {g}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      profile.gender || "—"
-                    )}
+                    {profile.gender || "—"}
                   </dd>
                 </div>
 

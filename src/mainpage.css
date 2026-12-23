@@ -186,8 +186,9 @@
 
 /* 興趣標籤 */
 .mp-bio {
+  font-family: "Special Elite", "Courier New", monospace;
   margin: 4% 0 0;
-  font-size: clamp(11px, 1vw, 16px);
+  font-size: clamp(13px, 1.2vw, 19px);
   line-height: 1.4;
   text-align: center;
   display: -webkit-box;

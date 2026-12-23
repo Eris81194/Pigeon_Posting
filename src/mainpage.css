@@ -26,9 +26,11 @@
 }
 
 .mp-nav a {
+  font-family: "Tangerine", cursive;
   color: #fff;
   text-decoration: none;
-  font-size: clamp(16px, 1.7vw, 32px);
+  font-size: clamp(24px, 2.6vw, 48px);
+  font-weight: 700;
 }
 
 .mp-nav a:hover {

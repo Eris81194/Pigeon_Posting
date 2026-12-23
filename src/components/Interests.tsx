@@ -66,7 +66,7 @@ export default function Interests() {
       setLoading(false);
       if (error) return setErrorMessage(error.message);
     }
-    navigate("/match");
+    navigate("/home");
   }
 
   const types = [...new Set(items.map((i) => i.Type))];

@@ -73,9 +73,17 @@ export default function MainPage() {
             <br />
             Posting
           </h1>
-          <Link to="/postcard/edit" className="mp-start">
+          <button
+            type="button"
+            className="mp-start"
+            onClick={() =>
+              document
+                .getElementById("mp-recs-title")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+          >
             Start Writing <span aria-hidden="true">-&gt;</span>
-          </Link>
+          </button>
         </div>
 
         <div className="mp-hero-photo">
@@ -89,7 +97,10 @@ export default function MainPage() {
 
       {/* ===== 下半部：Recommendation（上方的黑線在 css 的 border-top） ===== */}
       <section className="mp-recs" aria-labelledby="mp-recs-title">
-        <h2 id="mp-recs-title">Recommendation</h2>
+        <h2 id="mp-recs-title">
+          Recommendation
+          <small className="mp-recs-hint">please choose someone to write to</small>
+        </h2>
         {errorMessage && (
           <p className="mp-error" role="alert">
             {errorMessage}

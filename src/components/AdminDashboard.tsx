@@ -60,6 +60,7 @@ function InterestPanel() {
   const [name, setName] = useState('')
   const [msg, setMsg] = useState<Msg>(null)
   const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState<Interest | null>(null)
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -69,13 +70,38 @@ function InterestPanel() {
   }, [])
   useEffect(() => { load() }, [load])
 
+  function startEdit(i: Interest) {
+    setEditing(i)
+    setType(i.Type)
+    setName(i.Name)
+    setMsg(null)
+  }
+
+  function cancelEdit() {
+    setEditing(null)
+    setName('')
+    setMsg(null)
+  }
+
   async function add(e: React.FormEvent) {
     e.preventDefault()
     const t = type.trim(), n = name.trim()
     if (!t || !n) return setMsg({ type: 'error', text: 'Both Type and Name are required.' })
-    if (items.some(i => i.Type.toLowerCase() === t.toLowerCase() && i.Name.toLowerCase() === n.toLowerCase()))
+    if (items.some(i => i.Inter_ID !== editing?.Inter_ID && i.Type.toLowerCase() === t.toLowerCase() && i.Name.toLowerCase() === n.toLowerCase()))
       return setMsg({ type: 'error', text: `"${n}" already exists under ${t}.` })
     setBusy(true)
+    if (editing) {
+      const { data, error } = await supabase.from('interest')
+        .update({ Type: t, Name: n }).eq('Inter_ID', editing.Inter_ID).select()
+      setBusy(false)
+      if (error) return setMsg({ type: 'error', text: error.message })
+      if (!data?.length) return setMsg({ type: 'error', text: 'Nothing was updated. You may not have permission.' })
+      setMsg({ type: 'ok', text: `Updated "${n}".` })
+      setEditing(null)
+      setName('')
+      load()
+      return
+    }
     const { error } = await supabase.from('interest').insert({ Type: t, Name: n })
     setBusy(false)
     if (error) return setMsg({ type: 'error', text: error.message })
@@ -100,16 +126,19 @@ function InterestPanel() {
   return (
     <section className="grid">
       <form className="card" onSubmit={add}>
-        <h2>Add an interest</h2>
-        <label>Type <small>{type.length}/10</small>
-          <input list="types" value={type} maxLength={10} onChange={e => setType(e.target.value)} placeholder="e.g. Hobby" />
+        <h2>{editing ? 'Edit interest' : 'Add an interest'}</h2>
+        <label>Type
+          <input list="types" value={type} onChange={e => setType(e.target.value)} placeholder="e.g. Hobby" />
           <datalist id="types">{types.map(t => <option key={t} value={t} />)}</datalist>
         </label>
         <label>Name <small>{name.length}/10</small>
           <input value={name} maxLength={10} onChange={e => setName(e.target.value)} placeholder="e.g. Hiking" />
         </label>
         <Message msg={msg} />
-        <button className="primary" disabled={busy}>{busy ? 'Adding…' : 'Add interest'}</button>
+        <button className="primary" disabled={busy}>
+          {busy ? 'Saving…' : editing ? 'Update interest' : 'Add interest'}
+        </button>
+        {editing && <button type="button" disabled={busy} onClick={cancelEdit}>Cancel</button>}
       </form>
       <div className="card">
         <h2>Existing interests ({items.length})</h2>
@@ -121,6 +150,7 @@ function InterestPanel() {
               {items.filter(i => i.Type === t).map(i => (
                 <span className="chip" key={i.Inter_ID}>
                   {i.Name}
+                  <button type="button" className="x" disabled={busy} title={`Edit ${i.Name}`} aria-label={`Edit ${i.Name}`} onClick={() => startEdit(i)}>✎</button>
                   <button type="button" className="x" disabled={busy} title={`Delete ${i.Name}`} aria-label={`Delete ${i.Name}`} onClick={() => remove(i)}>×</button>
                 </span>
               ))}
@@ -142,6 +172,21 @@ function MediaPanel({ kind }: { kind: Kind }) {
   const [preview, setPreview] = useState('')
   const [msg, setMsg] = useState<Msg>(null)
   const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState<Media | null>(null)
+
+  function startEdit(i: Media) {
+    setEditing(i)
+    setCountry(i.country)
+    setFile(null)
+    setMsg(null)
+  }
+
+  function cancelEdit() {
+    setEditing(null)
+    setCountry('')
+    setFile(null)
+    setMsg(null)
+  }
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -168,8 +213,42 @@ function MediaPanel({ kind }: { kind: Kind }) {
   async function upload(e: React.FormEvent) {
     e.preventDefault()
     const c = country.trim()
-    if (!file) return setMsg({ type: 'error', text: `Choose an ${label} file first.` })
     if (!c) return setMsg({ type: 'error', text: 'Country is required.' })
+
+    // Editing an existing row: update the country, and optionally replace the file
+    if (editing) {
+      setBusy(true)
+      setMsg(null)
+      let newPath: string | null = null
+      if (file) {
+        const ext = (file.name.split('.').pop() ?? 'png').toLowerCase().replace(/[^a-z0-9]/g, '')
+        const up = await supabase.storage.from(bucket).upload(`${crypto.randomUUID()}.${ext}`, file, { contentType: file.type })
+        if (up.error) { setBusy(false); return setMsg({ type: 'error', text: up.error.message }) }
+        newPath = up.data.path
+      }
+      const { data, error } = await supabase.from(label)
+        .update(newPath ? { country: c, File: newPath } : { country: c })
+        .eq(idCol, editing.id).select()
+      if (error || !data?.length) {
+        // undo the new upload so nothing is orphaned
+        const rm = newPath ? await supabase.storage.from(bucket).remove([newPath]) : null
+        setBusy(false)
+        const text = error ? error.message : 'Nothing was updated. You may not have permission.'
+        return setMsg({ type: 'error', text: text + (rm?.error ? ` (cleanup failed: ${rm.error.message})` : '') })
+      }
+      // row now points at the new file; remove the old one
+      const old = newPath ? await supabase.storage.from(bucket).remove([editing.File]) : null
+      setBusy(false)
+      if (old?.error) setMsg({ type: 'error', text: `Updated, but the old file could not be removed: ${old.error.message}` })
+      else setMsg({ type: 'ok', text: `Updated ${label} for ${c}.` })
+      setEditing(null)
+      setFile(null)
+      setCountry('')
+      load()
+      return
+    }
+
+    if (!file) return setMsg({ type: 'error', text: `Choose an ${label} file first.` })
     const ext = (file.name.split('.').pop() ?? 'png').toLowerCase().replace(/[^a-z0-9]/g, '')
     const path = `${crypto.randomUUID()}.${ext}`
     setBusy(true)
@@ -212,11 +291,13 @@ function MediaPanel({ kind }: { kind: Kind }) {
   return (
     <section className="grid">
       <form className="card" onSubmit={upload}>
-        <h2>Upload a {label}</h2>
+        <h2>{editing ? `Edit ${label}` : `Upload a ${label}`}</h2>
         <label className={`drop ${file ? 'has' : ''}`}
           onDragOver={e => e.preventDefault()}
           onDrop={e => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}>
-          {preview ? <img src={preview} alt="Preview" /> : <span>Click or drop an image here</span>}
+          {preview ? <img src={preview} alt="Preview" />
+            : editing ? <img src={supabase.storage.from(bucket).getPublicUrl(editing.File).data.publicUrl} alt="Current" />
+            : <span>Click or drop an image here</span>}
           <input type="file" accept="image/*" hidden onChange={e => pick(e.target.files?.[0])} />
         </label>
         {file && <small className="muted">{file.name} · {(file.size / 1024).toFixed(0)} KB</small>}
@@ -224,7 +305,11 @@ function MediaPanel({ kind }: { kind: Kind }) {
           <input value={country} maxLength={50} onChange={e => setCountry(e.target.value)} placeholder="e.g. Japan" />
         </label>
         <Message msg={msg} />
-        <button className="primary" disabled={busy}>{busy ? 'Uploading…' : `Upload ${label}`}</button>
+        <button className="primary" disabled={busy}>
+          {busy ? 'Saving…' : editing ? `Update ${label}` : `Upload ${label}`}
+        </button>
+        {editing && <button type="button" disabled={busy} onClick={cancelEdit}>Cancel</button>}
+        {editing && <small className="muted">Choose a new file only if you want to replace the current one.</small>}
       </form>
       <div className="card">
         <h2>Latest {label}s</h2>
@@ -234,6 +319,7 @@ function MediaPanel({ kind }: { kind: Kind }) {
             <figure key={i.id}>
               <img src={supabase.storage.from(bucket).getPublicUrl(i.File).data.publicUrl} alt={i.country} loading="lazy" />
               <figcaption>{i.country}</figcaption>
+              <button type="button" className="del" disabled={busy} onClick={() => startEdit(i)}>Edit</button>
               <button type="button" className="del" disabled={busy} onClick={() => remove(i)}>Delete</button>
             </figure>
           ))}

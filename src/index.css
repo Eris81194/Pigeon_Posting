@@ -676,6 +676,8 @@ select.profile-input { cursor: pointer; text-align-last: center; }
 /* Postcard review page */
 .review { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; }
 .review-card { width: min(75vw, 900px); aspect-ratio: 1748 / 1240; }
+.review-flip-button { position: absolute; right: 2%; bottom: 3%; z-index: 2; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center; border: 2px solid #3f5f48; background: #fff; color: #3f5f48; border-radius: 50%; cursor: pointer; }
+.review-flip-button:hover { background: #3f5f48; color: #fff; }
 .review-field { font-family: "King Lionel", "Pinyon Script", cursive; }
 .review-text { font-family: Georgia; font-size: 3.2cqw; position: absolute; left: 5%; top: 6%; width: 40%; bottom: 6%; white-space: pre-wrap; overflow: hidden; color: #6b6450; font-size: 2.6cqw; line-height: 1.9; }
 /* Fields sit on the template's To / From / Address lines (positions measured on the 1748x1240 image) */

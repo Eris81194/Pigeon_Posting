@@ -12,7 +12,7 @@ export default function Sent() {
   const state = (location.state as SentState) ?? null;
 
   const subtitle = state?.to
-    ? `Your pigeon is on its way to ${state.to}${state.country ? `from (${state.country})` : ""}.`
+    ? `Your pigeon is on its way to ${state.to}${state.country ? ` from the ${state.country}` : ""}.`
     : "Your pigeon is on its way.";
 
   return (

@@ -210,7 +210,12 @@ export default function PostcardEditor() {
       </div>
 
       <div className="postcard-actions">
-        <button type="button" onClick={() => setFlipped((f) => !f)}>Flip</button>
+        <button type="button" onClick={() => {
+          const nextFlipped = !flipped;
+          setFlipped(nextFlipped);
+          // If the side sheet is open, show the matching field: image on the back, stamp on the front
+          if (sheetOpen) setSheetMode(nextFlipped ? "image" : "stamp");
+        }}>Flip</button>
         <button type="button" className="save-button" onClick={save} disabled={saving} aria-busy={saving}>
           {saving && <span className="spinner" aria-hidden="true" />}
           {saving ? "Saving…" : "Save"}

@@ -6,6 +6,7 @@ import { supabase } from "../supabaseClient";
 
 const STAMP_BUCKET = "Stamps";
 const stampUrl = (file: string) => supabase.storage.from(STAMP_BUCKET).getPublicUrl(file).data.publicUrl;
+const imageUrl = (file: string) => supabase.storage.from("Images").getPublicUrl(file).data.publicUrl;
 
 export interface ReviewState {
   postId: number;
@@ -30,6 +31,7 @@ export default function PostcardReview() {
   const [sending, setSending] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [sent, setSent] = useState(false);
+  const [flipped, setFlipped] = useState(false);
   const [flying, setFlying] = useState(false);
   const [sentTo, setSentTo] = useState<{ to: string; country?: string } | null>(null);
 
@@ -97,20 +99,35 @@ export default function PostcardReview() {
       {!state.receiver && <p role="alert" className="stamp-error">No receiver selected. Go to Home and press Write on a person.</p>}
       {lookupMsg && <p role="alert" className="stamp-error">{lookupMsg}</p>}
 
-      <div className="postcard review-card">
-        <div className="postcard-image">
-          <img src={img("postcard-editor.png")} alt="" />
-        </div>
-        {state.stamp && (
-          <div className="postcard-stamp filled">
-            <img src={stampUrl(state.stamp.File)} alt="Stamp" />
+      <div className={`postcard-flip review-card${flipped ? " flipped" : ""}`}>
+        <div className="postcard-flipper">
+          <div className="postcard postcard-face" aria-hidden={flipped}>
+            <div className="postcard-image">
+              <img src={img("postcard-editor.png")} alt="" />
+            </div>
+            {state.stamp && (
+              <div className="postcard-stamp filled">
+                <img src={stampUrl(state.stamp.File)} alt="Stamp" />
+              </div>
+            )}
+            <div className="review-text">{state.text}</div>
+            <div className="review-field review-to">{receiver?.name || receiver?.Username || ""}</div>
+            <div className="review-field review-from">{state.senderName || state.senderUsername}</div>
+            <div className="review-field review-addr">{receiver?.location || ""}</div>
+            <div className="review-field review-date">{today}</div>
           </div>
-        )}
-        <div className="review-text">{state.text}</div>
-        <div className="review-field review-to">{receiver?.name || receiver?.Username || ""}</div>
-        <div className="review-field review-from">{state.senderName || state.senderUsername}</div>
-        <div className="review-field review-addr">{receiver?.location || ""}</div>
-        <div className="review-field review-date">{today}</div>
+          <div className="postcard postcard-face postcard-back" aria-hidden={!flipped}>
+            {state.image && <img className="postcard-back-img" src={imageUrl(state.image.File)} alt="Postcard back" />}
+          </div>
+        </div>
+        <button type="button" className="review-flip-button" onClick={() => setFlipped((f) => !f)} aria-label="Flip postcard" title="Flip">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
+            <path d="M3 21v-5h5" />
+          </svg>
+        </button>
       </div>
 
       <div className="review-actions">

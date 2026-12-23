@@ -16,6 +16,24 @@ const fallbackNames = ["Name", "Name", "Name", "Name"];
 export default function MainPage() {
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // list_admins() only succeeds for admins (SECURITY DEFINER check in the DB), so an
+  // error here just means "not an admin" and the button stays hidden.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData.session?.user.id;
+      if (!userId) return;
+      const { data, error } = await supabase.rpc("list_admins");
+      if (cancelled || error) return;
+      setIsAdmin(((data ?? []) as { user_id: string }[]).some((a) => a.user_id === userId));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,6 +98,7 @@ export default function MainPage() {
         <Link to="/drafts">Temporary Save</Link>
         <Link to="/history">My History</Link>
         <Link to="/my-profile">My Profile</Link>
+        {isAdmin && <Link to="/admin">Admin Dashboard</Link>}
       </nav>
 
       <section className="mp-hero" aria-labelledby="mp-title">

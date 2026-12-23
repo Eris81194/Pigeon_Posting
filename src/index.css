@@ -190,7 +190,10 @@ select.profile-input { cursor: pointer; text-align-last: center; }
 .admin-root * { box-sizing: border-box; }
 .admin-root .layout { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
 .admin-root header { display: flex; align-items: center; gap: 1rem; padding-bottom: .8rem; border-bottom: 2px solid #3f5f48; }
-.admin-root header h1 { margin: 0; flex: 1; font-size: 1.9rem; font-weight: 400; }
+.admin-root header h1 { margin: 0; font-size: 1.9rem; font-weight: 400; }
+.admin-root header .home-btn { display: inline-flex; align-items: center; justify-content: center; padding: .35rem; border: 1px solid #3f5f48; border-radius: 4px; color: #3f5f48; text-decoration: none; }
+.admin-root header .home-btn:hover { background: #3f5f4822; }
+.admin-root header .muted { margin-left: auto; }
 .admin-root nav { display: flex; flex-wrap: wrap; gap: 1.2rem; margin: 1rem 0 1.2rem; }
 .admin-root .tab { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: .2rem 0; }
 .admin-root .tab:hover { border-bottom-color: #3f5f4888; }
@@ -394,6 +397,7 @@ select.profile-input { cursor: pointer; text-align-last: center; }
 .my-profile-top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   margin-bottom: clamp(24px, 5vh, 44px);
 }
 .my-profile-status {
@@ -687,7 +691,7 @@ select.profile-input { cursor: pointer; text-align-last: center; }
 
 /* Pigeon flying across the screen after Send */
 .pigeon-fly { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
-.pigeon-fly img { position: absolute; top: 35%; left: 0; width: min(28vw, 320px); animation: pigeon-across 1.6s ease-in-out .9s both; }
+.pigeon-fly img { position: absolute; top: 35%; left: 0; width: min(70vw, 500px); animation: pigeon-across 1.6s ease-in-out .9s both; }
 @keyframes pigeon-across {
   0%   { transform: translate(-40vw, 20vh) rotate(8deg); }
   35%  { transform: translate(25vw, -4vh) rotate(-6deg); }

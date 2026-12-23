@@ -13,6 +13,9 @@ export default function AdminPage() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [info, setInfo] = useState('')
 
+  // null = not checked yet, true/false = server-verified result
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) setError(error.message)
@@ -22,6 +25,25 @@ export default function AdminPage() {
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
+
+  // Verify admin status server-side. list_admins() is SECURITY DEFINER and only
+  // succeeds for admins, so a non-admin gets an error or doesn't appear in the list.
+  const userId = session?.user.id
+  useEffect(() => {
+    if (!userId) { setIsAdmin(null); return }
+    let cancelled = false
+    setIsAdmin(null)
+    supabase.rpc('list_admins').then(({ data, error }) => {
+      if (cancelled) return
+      if (error) {
+        setError(error.message)
+        setIsAdmin(false)
+        return
+      }
+      setIsAdmin(((data ?? []) as { user_id: string }[]).some(a => a.user_id === userId))
+    })
+    return () => { cancelled = true }
+  }, [userId])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -82,6 +104,21 @@ export default function AdminPage() {
           </a>
         </p>
       </main>
+      </div>
+    )
+  }
+
+  if (isAdmin === null) return <div className="admin-root"><p className="center muted">Checking permissions…</p></div>
+
+  if (!isAdmin) {
+    return (
+      <div className="admin-root">
+        <main className="login card">
+          <h1>🕊️ Access denied</h1>
+          <p className="muted">{session.user.email} is not an admin.</p>
+          {error && <p className="msg error">{error}</p>}
+          <button className="primary" onClick={signOut}>Sign out</button>
+        </main>
       </div>
     )
   }

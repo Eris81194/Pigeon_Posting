@@ -74,6 +74,7 @@ export default function MyProfile() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -172,7 +173,16 @@ export default function MyProfile() {
     setNotice("Profile updated.");
   }
 
-  const displayName = profile?.name || profile?.Username || "—";
+  async function handleLogout() {
+    setErrorMessage("");
+    setLoggingOut(true);
+    const { error } = await supabase.auth.signOut();
+    setLoggingOut(false);
+    if (error) return setErrorMessage(error.message);
+    navigate("/auth", { replace: true });
+  }
+
+  const displayName =profile?.name || profile?.Username || "—";
 
   return (
     <main className="my-profile">
@@ -181,6 +191,14 @@ export default function MyProfile() {
           <Link className="my-profile-btn" to="/home">
             Back
           </Link>
+          <button
+            type="button"
+            className="my-profile-btn"
+            onClick={handleLogout}
+            disabled={loggingOut}
+          >
+            {loggingOut ? "Logging out…" : "Log out"}
+          </button>
         </header>
 
         {loading && <p className="my-profile-status">Loading…</p>}

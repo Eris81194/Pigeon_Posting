@@ -8,6 +8,7 @@ import "../mainpage.css";
 type Recommendation = {
   username: string;
   shared_interests: string[] | null;
+  bio?: string | null;
 };
 
 const fallbackNames = ["Name", "Name", "Name", "Name"];
@@ -43,7 +44,22 @@ export default function MainPage() {
       if (error) return setErrorMessage(error.message);
 
       // 設計稿是 4 張卡片；想要 5 張就把 4 改回 5，並在 css 把 repeat(4, 1fr) 改成 5
-      setRecommendations(((data ?? []) as Recommendation[]).slice(0, 4));
+      const picked = ((data ?? []) as Recommendation[]).slice(0, 4);
+
+      let bios = new Map<string, string | null>();
+      if (picked.length > 0) {
+        const { data: bioRows, error: bioError } = await supabase
+          .from("Users")
+          .select("Username, bio")
+          .in("Username", picked.map((p) => p.username));
+        if (cancelled) return;
+        if (bioError) return setErrorMessage(bioError.message);
+        bios = new Map(
+          (bioRows ?? []).map((r: { Username: string; bio: string | null }) => [r.Username, r.bio])
+        );
+      }
+
+      setRecommendations(picked.map((p) => ({ ...p, bio: bios.get(p.username) ?? null })));
     }
 
     loadRecommendations();
@@ -52,10 +68,10 @@ export default function MainPage() {
     };
   }, []);
 
-  const cards =
+  const cards: Recommendation[] =
     recommendations.length > 0
       ? recommendations
-      : fallbackNames.map((name) => ({ username: name, shared_interests: null }));
+      : fallbackNames.map((name) => ({ username: name, shared_interests: null, bio: null }));
 
   return (
     <main className="mp-page">
@@ -115,6 +131,8 @@ export default function MainPage() {
               </div>
 
               <h3>{person.username}</h3>
+
+              {person.bio ? <p className="mp-bio">{person.bio}</p> : null}
 
               {person.shared_interests?.length ? (
                 <ul className="mp-interests">
